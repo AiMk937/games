@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rubble gambit</title>
+<meta name="claude:search" content="A 3D chess game with giant living stone statues that slide across a mountaintop court above the clouds and smash captured pieces into rubble. Play the computer at three strengths, share one screen, or open an online room and play a friend. Full chess rules with cinematic battle captures, spoken moves, hints, and dawn, moonlit or thunderstorm arenas. An enchanted battle chess board in the browser.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze:wght@500;700;900&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#fbf3e8;--deep:#231c22;--pane:rgba(35,28,34,.9);--line:rgba(251,243,232,.2);--fire:#e8622c;--teal:#6fe0d6}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}[hidden]{display:none!important}
+body{margin:0;background:var(--deep);color:var(--ink);font:17px/1.4 "Alegreya Sans",system-ui,sans-serif;overflow:hidden}
+#view{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+h1,h2,b.big{font-family:Grenze,Georgia,serif}button,select,input{font:500 17px "Alegreya Sans",system-ui,sans-serif;color:inherit;min-height:44px;border-radius:4px}
+button{background:rgba(251,243,232,.13);border:0;padding:0 16px;cursor:pointer}button:hover{background:rgba(251,243,232,.25)}button.go{background:var(--fire);font-weight:700;font-size:19px}button.go:hover{background:#f57a45}button:disabled{opacity:.45}
+select,input{width:100%;background:rgba(20,14,19,.8);border:1px solid var(--line);padding:0 10px}:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+claude-share{--claude-color:#fbf3e8;--claude-background:rgba(251,243,232,.13);--claude-radius:4px;--claude-height:44px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="Chess board"></canvas>
+<style>
+#load{position:fixed;inset:0;z-index:9;background:linear-gradient(#24405f,#d98a6a 70%,#f1c3a0);display:grid;align-content:end;padding:0 max(6vw,20px) 14vh;transition:opacity .8s}#load h1{font-size:clamp(52px,11vw,128px);line-height:.88;margin:0 0 22px;color:#fff6ea}#load i{display:block;height:5px;width:2%;background:#fff6ea}#load div{max-width:460px;background:rgba(0,0,0,.2)}
+</style>
+<section id="load"><h1>Rubble gambit</h1><div><i></i></div><p id="loadT">Quarrying stone</p></section>
+<style>
+#ui{position:fixed;inset:0;pointer-events:none;padding:max(16px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));text-shadow:0 1px 6px rgba(20,10,15,.7);transition:opacity .4s}#ui.cine{opacity:0}#ui>*{position:absolute;pointer-events:auto}
+#who{left:20px;top:14px;pointer-events:none}#who b{display:block;font-size:38px;line-height:1;font-weight:700}#who span{display:block;margin-top:3px}#lost{left:20px;bottom:18px;pointer-events:none;font-size:15px}#lost svg{width:20px;height:20px;vertical-align:-4px}
+#bar{right:18px;top:16px;display:flex;gap:6px;flex-wrap:wrap;justify-content:end;max-width:60vw}#log{right:18px;top:72px;width:190px;max-height:46vh;overflow:auto;background:rgba(35,28,34,.6);padding:8px 12px;border-radius:4px;font-size:16px;display:grid;grid-template-columns:26px 1fr 1fr;gap:2px 8px}#log em{opacity:.6;font-style:normal}#log:empty{display:none}#say{left:50%;bottom:26px;transform:translateX(-50%);background:var(--pane);padding:10px 20px;border-radius:4px;font-size:19px;max-width:min(560px,88vw);text-align:center;pointer-events:none}#bMic[aria-pressed=true]{background:var(--fire)}
+@media(max-width:700px){#who b{font-size:27px}#log{display:none}#bar button{padding:0 11px;font-size:15px}#bar{top:auto;bottom:14px;max-width:none;left:18px;justify-content:start}#lost{bottom:auto;top:66px;right:18px}#say{bottom:124px}.pane h1{font-size:44px}}
+.pane{position:fixed;left:max(5vw,18px);top:50%;transform:translateY(-50%);width:min(400px,calc(100vw - 36px));max-height:calc(100vh - 32px);overflow:auto;background:var(--pane);padding:24px;border-radius:6px;z-index:5}.pane h1{font-size:54px;line-height:.9;margin:0 0 8px}.pane h2{font-size:34px;line-height:1;margin:0 0 12px}.pane p{margin:0 0 14px}.pane label{display:block;font-size:15px;margin-bottom:12px}.stack{display:grid;gap:8px}.row{display:flex;gap:8px}.row>*{flex:1}.row .fix{flex:none}.pane ul{list-style:none;margin:0 0 12px;padding:0}.pane li{display:flex;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);min-height:48px}.code{font:900 46px/1 Grenze,serif;letter-spacing:.12em}.msg{color:var(--teal);min-height:22px;font-size:15px}
+#promo{left:50%;transform:translate(-50%,-50%);text-align:center}
+</style>
+<div id="ui" hidden><div id="who"><b></b><span></span></div><div id="bar"><button id="bMic" hidden aria-pressed="false">Speak a move</button><button id="bHint">Hint</button><button id="bUndo">Undo</button><button id="bFlip">Turn board</button><button id="bCine" aria-pressed="true">Battle camera on</button><button id="bSnd">Sound on</button><button id="bMenu">Menu</button></div><div id="log" aria-label="Moves"></div><div id="lost"></div><div id="say" role="status" hidden></div></div>
+<section class="pane" id="pMenu" hidden><h1>Rubble gambit</h1><p>Chess with living statues. What gets captured gets smashed.</p><label>Computer strength<select id="oLv"><option value="0">Apprentice</option><option value="1" selected>Mason</option><option value="2">Grand sculptor</option></select></label><label>You command<select id="oCol"><option value="1">Marble, moves first</option><option value="-1">Obsidian</option></select></label><div class="stack"><button class="go" id="bAI">Play the computer</button><button id="bTwo">Two players, one screen</button><button id="bNet">Play a friend online</button></div><label style="margin-top:14px">Arena<select id="oSky"></select></label><label>Graphics<select id="oQ"><option value="low">Low</option><option value="med">Medium</option><option value="high">High</option></select></label></section>
+<section class="pane" id="pNet" hidden><h2>Play a friend</h2><div id="nBody"><label>Your name<input id="nick" maxlength="14" autocomplete="off"></label><button class="go" id="bNew" style="width:100%;margin-bottom:12px">Open a room</button><div id="nOpen"><p style="margin:0">Open rooms</p><ul id="rooms"></ul></div><label>Join with a code<span class="row"><input id="code" maxlength="4" autocomplete="off" style="text-transform:uppercase"><button class="fix" id="bJoin">Join</button></span></label></div><p class="msg" id="nMsg"></p><button data-back>Back</button></section>
+<section class="pane" id="pWait" hidden><h2>Waiting for your friend</h2><p class="code" id="wCode"></p><p>Send your friend this page link and the code. They open Play a friend online and type it in.</p><div class="row"><button id="bLeave">Cancel</button></div></section>
+<section class="pane" id="promo" hidden><h2>Raise your pawn</h2><div class="row" id="prB"></div></section>
+<section class="pane" id="pEnd" hidden><h2 id="eT"></h2><p id="eS"></p><div class="stack"><button class="go" id="bAgain">Play again</button><button id="bLook">Look at the board</button><button id="bEM">Main menu</button></div></section>
+<script type="module" src="game.js"></script>
+</body>
+</html>
